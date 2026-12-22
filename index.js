@@ -1,4 +1,4 @@
-const re = /\((-?[.\d]+), (-?[.\d]+), (-?[.\d]+)\)/
+const re = /^\s*\(\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*\)\s*$/i
 
 class Vec3 {
   constructor (x, y, z) {
@@ -134,7 +134,9 @@ class Vec3 {
   }
 
   angleTo (other) {
-    return Math.acos(this.dot(other) / (this.norm() * other.norm()))
+    const denom = this.norm() * other.norm()
+    if (denom === 0) return NaN
+    return Math.acos(Math.min(1, Math.max(-1, this.dot(other) / denom)))
   }
 
   distanceTo (other) {
@@ -265,8 +267,9 @@ function v (x, y, z) {
 }
 
 function euclideanMod (numerator, denominator) {
-  const result = numerator % denominator
-  return result < 0 ? result + denominator : result
+  const absDenom = Math.abs(denominator)
+  const result = numerator % absDenom
+  return result < 0 ? result + absDenom : result + 0
 }
 
 module.exports = v
