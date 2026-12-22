@@ -429,4 +429,27 @@ describe('vec3', function () {
     assert.strictEqual(v1.y, array[1])
     assert.strictEqual(v1.z, array[2])
   })
+  it('angleToCollinearFloatClamp', function () {
+    const v1 = new Vec3(1, 2, 3)
+    const v2 = new Vec3(2, 4, 6)
+    const v3 = new Vec3(-2, -4, -6)
+    assert.strictEqual(v1.angleTo(v2), 0)
+    assert.strictEqual(v1.angleTo(v3), Math.PI)
+  })
+  it('deserializeScientificNotation', function () {
+    const orig = new Vec3(1e-7, -2.5e-8, 3e21)
+    const parsed = v(orig.toString())
+    assert.strictEqual(parsed.x, orig.x)
+    assert.strictEqual(parsed.y, orig.y)
+    assert.strictEqual(parsed.z, orig.z)
+    assert.throws(function () {
+      return v('prefix (1, 2, 3) suffix')
+    }, /cannot parse/)
+  })
+  it('modulusNegativeZeroAndNegativeDenominator', function () {
+    const m1 = new Vec3(-4, -32, -1).modulus(new Vec3(2, 16, -16))
+    assert.ok(Object.is(m1.x, 0))
+    assert.ok(Object.is(m1.y, 0))
+    assert.strictEqual(m1.z, 15)
+  })
 })
